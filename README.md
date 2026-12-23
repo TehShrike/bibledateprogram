@@ -59,7 +59,7 @@ The original could give different answers for the same day depending on which ki
 - **The last day of a Hebrew month** is always numbered one more than the day before it. The original skipped from 28 to 30, or repeated 29, in 60% of months. Two dates in the book are a day different because of it: Ziv 30, 1657 and Tishri 30, 4068 are the 29th.
 - **Hebrew months around the new year** follow each other. The original used cutoffs to guess whether a year had a thirteenth month, and they didn't always agree. The day before Nisan 1 was always in Veadar, 1.5% of years had two Nisans, and 3% went back a month on January 1.
 - **Day 0** of a Hebrew or Egyptian month is the last day of the month before.
-- **New moon times** are about two hours later, which starts 8% of months on a different day. The original had a misplaced parenthesis in line 30900 of `MOONCVR` (`SN(84.11+16.209*T/11613)` instead of `SN(84.11+16.209*T)/11613`), so the times published in the PDFs are two hours early.
+- **New moon times** are one to three hours later, which starts 8% of months on a different day. The original's formula had two typos, so the times published in the PDFs are early. Line 30900 of `MOONCVR` had a misplaced parenthesis (`SN(84.11+16.209*T/11613)` instead of `SN(84.11+16.209*T)/11613`), which took two hours off. Line 6100 subtracted `.0161*SN(MP*2)` instead of adding it, which moved them by up to 46 minutes either way.
 - **New moons** past midnight move to the next day, where the original could display `APR 0` or `24:58`. A year's last month has its actual length, and a 30th that is a sabbath is always listed.
 
 ### Oddities that are the same as the original

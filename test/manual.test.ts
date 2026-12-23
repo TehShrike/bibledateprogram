@@ -67,7 +67,7 @@ suite('the manual (original/README.PDF)', () => {
 		})
 	})
 
-	test('p13: the new moons of 5993, other than being two hours early', () => {
+	test('p13: the new moons of 5993, other than being one to three hours early', () => {
 		// Month, weekday of the 1st, sabbaths, and Gregorian date and time of the conjunction.
 		const published: [string, string, number[], string, number, number, number, number, number][] = [
 			['Nisan', 'Thursday', [3, 10, 17, 24], 'Tuesday', 1993, 3, 23, 7, 18],
@@ -93,7 +93,7 @@ suite('the manual (original/README.PDF)', () => {
 			assert.equal(dayToWeekday(publishedDay), weekday)
 
 			const minutesLater = ((conjunction.day - publishedDay) * 24 + conjunction.hour - hour) * 60 + conjunction.minute - minute
-			assert.ok(minutesLater >= 110 && minutesLater <= 130, `${name} is ${minutesLater} minutes later`)
+			assert.ok(minutesLater >= 65 && minutesLater <= 170, `${name} is ${minutesLater} minutes later`)
 			if (hour < 22) {
 				assert.equal(actual.firstWeekday, firstWeekday)
 				assert.deepEqual(actual.sabbaths, sabbaths)

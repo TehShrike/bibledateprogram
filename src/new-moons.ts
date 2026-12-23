@@ -204,7 +204,7 @@ function trueMinusMeanNewMoon({ sunAnomaly, moonAnomaly, latitudeArgument, eccen
 	return 0.1743 * eccentricity ** 2 * sine(sunAnomaly)
 		+ 0.0021 * eccentricity ** 2 * sine(sunAnomaly * 2)
 		- 0.4089 * sine(moonAnomaly)
-		- 0.0161 * sine(moonAnomaly * 2)
+		+ 0.0161 * sine(moonAnomaly * 2)
 		- 0.0004 * sine(moonAnomaly * 3)
 		- 0.0051 * sine(moonAnomaly + sunAnomaly)
 		+ 0.0075 * sine(moonAnomaly - sunAnomaly)

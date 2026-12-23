@@ -129,7 +129,7 @@ suite('calendars', () => {
 		assert.equal(addHebrewYears(passover, -4030), hebrewToDay({ year: 0, month: 1, day: 15 }))
 	})
 
-	test('the new moons of 1993 are within an hour of the real ones', () => {
+	test('the new moons of 1993 are within ten minutes of the real ones', () => {
 		// Universal time, from PyEphem.
 		const real = [
 			[3, 23, 7, 14], [4, 21, 23, 49], [5, 21, 14, 7], [6, 20, 1, 52], [7, 19, 11, 24],
@@ -140,7 +140,7 @@ suite('calendars', () => {
 			const { conjunction } = months[index]!
 			const realHours = gregorianToDay({ year: 1993, month, day }) * 24 + hour + minute / 60
 			const jerusalemHours = conjunction.day * 24 + conjunction.hour + conjunction.minute / 60
-			assert.ok(Math.abs(jerusalemHours - 2.3 - realHours) < 1, `month ${index + 1}`)
+			assert.ok(Math.abs(jerusalemHours - 2.3 - realHours) * 60 < 10, `month ${index + 1}`)
 		})
 	})
 
