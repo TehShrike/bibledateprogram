@@ -1,6 +1,6 @@
 # Bible date program
 
-A TypeScript port of the calendar calculations in the Chronology-History Research Institute's 1986 BASIC programs. It converts days between ancient calendars, and finds the new moons of a year. It's only the calculations, with no interface yet. It has no dependencies, and runs in node or a browser.
+A TypeScript port of the calendar calculations in the Chronology-History Research Institute's 1986 BASIC programs, with a minimal web interface for converting dates. It converts days between ancient calendars, and finds the new moons of a year. The core library has no dependencies and runs in node or a browser.
 
 ```ts
 import { convertDay, gregorianToDay, hebrewToDay, newMoons } from 'bibledateprogram'
@@ -21,7 +21,9 @@ Needs node 24 or later.
 pnpm install
 pnpm test
 pnpm typecheck
-pnpm build # to dist/
+pnpm build      # library to dist/
+pnpm build:web  # static site to site/
+npm run dev     # local dev server (http://127.0.0.1:3000)
 ```
 
 ## The original

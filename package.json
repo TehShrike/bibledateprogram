@@ -16,7 +16,9 @@
   ],
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
-    "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.build.json --noEmit",
+    "build:web": "node scripts/build-web.ts",
+    "dev": "node scripts/build-web.ts --serve",
+    "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.build.json --noEmit && tsc -p tsconfig.web.json",
     "test": "node --test 'test/*.test.ts'"
   },
   "engines": {
@@ -25,6 +27,7 @@
   "packageManager": "pnpm@12.30.1",
   "devDependencies": {
     "@types/node": "^24.19.5",
+    "esbuild": "^0.28.2",
     "typescript": "^7.1.2"
   }
 }

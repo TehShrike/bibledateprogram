@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>Bible Date Program</title>
+	<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+	<main class="container">
+		<header class="header">
+			<h1>Bible Date Program</h1>
+			<p class="subtitle">
+				Convert dates between Gregorian, Hebrew (A.M.), and ancient calendars.
+			</p>
+		</header>
+
+		<section class="inputs" aria-label="Date inputs">
+			<fieldset class="card">
+				<legend>Gregorian</legend>
+				<div class="fields">
+					<label class="field field-month">
+						<span>Month</span>
+						<select id="greg-month" autocomplete="off"></select>
+					</label>
+					<label class="field field-day">
+						<span>Day</span>
+						<input id="greg-day" type="number" min="1" max="31" step="1" inputmode="numeric" autocomplete="off">
+					</label>
+					<label class="field field-year">
+						<span>Year</span>
+						<input id="greg-year" type="number" step="1" inputmode="numeric" autocomplete="off">
+					</label>
+					<label class="field field-era">
+						<span>Era</span>
+						<select id="greg-era" autocomplete="off">
+							<option value="AD">AD</option>
+							<option value="BC">BC</option>
+						</select>
+					</label>
+				</div>
+			</fieldset>
+
+			<fieldset class="card">
+				<legend>Hebrew (A.M.)</legend>
+				<div class="fields">
+					<label class="field field-month">
+						<span>Month</span>
+						<select id="heb-month" autocomplete="off"></select>
+					</label>
+					<label class="field field-day">
+						<span>Day</span>
+						<input id="heb-day" type="number" min="1" max="30" step="1" inputmode="numeric" autocomplete="off">
+					</label>
+					<label class="field field-year">
+						<span>Year (A.M.)</span>
+						<input id="heb-year" type="number" step="1" inputmode="numeric" autocomplete="off">
+					</label>
+				</div>
+			</fieldset>
+		</section>
+
+		<nav class="stepper" aria-label="Adjust date">
+			<button type="button" data-step-hebrew-years="-1">−1 Hebrew yr</button>
+			<button type="button" data-step-days="-7">−1 wk</button>
+			<button type="button" data-step-days="-1">−1 day</button>
+			<button type="button" id="btn-today" class="btn-secondary">Today</button>
+			<button type="button" data-step-days="1">+1 day</button>
+			<button type="button" data-step-days="7">+1 wk</button>
+			<button type="button" data-step-hebrew-years="1">+1 Hebrew yr</button>
+		</nav>
+
+		<p id="error-banner" class="banner banner-error" role="alert" hidden></p>
+		<p id="shift-banner" class="banner banner-note" role="status" hidden></p>
+
+		<section class="results card" aria-label="Calendar conversions">
+			<div class="summary">
+				<span id="out-summary-weekday" class="summary-weekday"></span>
+				<span id="out-summary-dates" class="summary-dates"></span>
+			</div>
+
+			<dl class="conversion-list">
+				<div class="row">
+					<dt>Weekday</dt>
+					<dd id="out-weekday"></dd>
+				</div>
+				<div class="row">
+					<dt>A.M. Day</dt>
+					<dd id="out-am-day"></dd>
+				</div>
+				<div class="row">
+					<dt>Gregorian</dt>
+					<dd id="out-gregorian"></dd>
+				</div>
+				<div class="row">
+					<dt>Hebrew (A.M.)</dt>
+					<dd id="out-hebrew"></dd>
+				</div>
+				<div class="row">
+					<dt>Julian</dt>
+					<dd id="out-julian"></dd>
+				</div>
+				<div class="row">
+					<dt>Julian Day Number</dt>
+					<dd id="out-jdn"></dd>
+				</div>
+				<div class="row">
+					<dt>Egyptian (Sliding)</dt>
+					<dd id="out-egyptian-sliding"></dd>
+				</div>
+				<div class="row">
+					<dt>Egyptian (Fixed)</dt>
+					<dd id="out-egyptian-fixed"></dd>
+				</div>
+				<div class="row">
+					<dt>Islamic</dt>
+					<dd id="out-islamic"></dd>
+				</div>
+				<div class="row">
+					<dt>Seleucid</dt>
+					<dd id="out-seleucid"></dd>
+				</div>
+				<div class="row">
+					<dt>Olympiad</dt>
+					<dd id="out-olympiad"></dd>
+				</div>
+				<div class="row">
+					<dt>Jubilee (after Jacob)</dt>
+					<dd id="out-jubilee-jacob"></dd>
+				</div>
+				<div class="row">
+					<dt>Jubilee (after Moses)</dt>
+					<dd id="out-jubilee-moses"></dd>
+				</div>
+				<div class="row">
+					<dt>Sabbath Year</dt>
+					<dd id="out-sabbath"></dd>
+				</div>
+				<div class="row">
+					<dt>Priestly Course</dt>
+					<dd id="out-priests"></dd>
+				</div>
+			</dl>
+		</section>
+
+		<footer class="footer">
+			<p>
+				A.M. Day 1 is Sunday, March 26, 4001 BC (Gregorian). Ported from the 1986
+				Chronology-History Research Institute BASIC programs.
+			</p>
+		</footer>
+	</main>
+
+	<script type="module" src="./app.js"></script>
+</body>
+</html>
