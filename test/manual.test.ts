@@ -67,29 +67,40 @@ suite('the manual (original/README.PDF)', () => {
 		})
 	})
 
-	test('p13: the new moons of 5993', () => {
-		// Month, weekday of the 1st, sabbaths, A.M. day, and Gregorian date and time of the conjunction.
-		const expected = [
-			['Nisan', 'Thursday', [3, 10, 17, 24], 2188896, 'Tuesday', 1993, 3, 23, 7, 18],
-			['Iyar', 'Friday', [2, 9, 16, 23, 30], 2188925, 'Wednesday', 1993, 4, 21, 23, 28],
-			['Sivan', 'Sunday', [7, 14, 21, 28], 2188955, 'Friday', 1993, 5, 21, 13, 54],
-			// Listed as day 2188983, because the original forgot to count the midnight this one moved past.
-			['Tammuz', 'Tuesday', [5, 12, 19, 26], 2188985, 'Sunday', 1993, 6, 20, 2, 16],
-			['Ab', 'Wednesday', [4, 11, 18, 25], 2189014, 'Monday', 1993, 7, 19, 12, 25],
-			['Elul', 'Thursday', [3, 10, 17, 24], 2189043, 'Tuesday', 1993, 8, 17, 20, 37],
-			['Tishri', 'Saturday', [1, 8, 15, 22, 29], 2189073, 'Thursday', 1993, 9, 16, 3, 52],
-			// 11:35 here, but 11:36 in the Macintosh version's table on p16.
-			['Heshvan', 'Sunday', [7, 14, 21, 28], 2189102, 'Friday', 1993, 10, 15, 11, 36],
-			['Kislev', 'Monday', [6, 13, 20, 27], 2189131, 'Saturday', 1993, 11, 13, 21, 10],
-			['Tebeth', 'Wednesday', [4, 11, 18, 25], 2189161, 'Monday', 1993, 12, 13, 9, 11],
-			['Shebat', 'Thursday', [3, 10, 17, 24], 2189190, 'Tuesday', 1994, 1, 11, 23, 31],
-			['Adar', 'Saturday', [1, 8, 15, 22, 29], 2189220, 'Thursday', 1994, 2, 10, 15, 27],
+	test('p13: the new moons of 5993, other than being two hours early', () => {
+		// Month, weekday of the 1st, sabbaths, and Gregorian date and time of the conjunction.
+		const published: [string, string, number[], string, number, number, number, number, number][] = [
+			['Nisan', 'Thursday', [3, 10, 17, 24], 'Tuesday', 1993, 3, 23, 7, 18],
+			['Iyar', 'Friday', [2, 9, 16, 23, 30], 'Wednesday', 1993, 4, 21, 23, 28],
+			['Sivan', 'Sunday', [7, 14, 21, 28], 'Friday', 1993, 5, 21, 13, 54],
+			['Tammuz', 'Tuesday', [5, 12, 19, 26], 'Sunday', 1993, 6, 20, 2, 16],
+			['Ab', 'Wednesday', [4, 11, 18, 25], 'Monday', 1993, 7, 19, 12, 25],
+			['Elul', 'Thursday', [3, 10, 17, 24], 'Tuesday', 1993, 8, 17, 20, 37],
+			['Tishri', 'Saturday', [1, 8, 15, 22, 29], 'Thursday', 1993, 9, 16, 3, 52],
+			['Heshvan', 'Sunday', [7, 14, 21, 28], 'Friday', 1993, 10, 15, 11, 35],
+			['Kislev', 'Monday', [6, 13, 20, 27], 'Saturday', 1993, 11, 13, 21, 10],
+			['Tebeth', 'Wednesday', [4, 11, 18, 25], 'Monday', 1993, 12, 13, 9, 11],
+			['Shebat', 'Thursday', [3, 10, 17, 24], 'Tuesday', 1994, 1, 11, 23, 31],
+			['Adar', 'Saturday', [1, 8, 15, 22, 29], 'Thursday', 1994, 2, 10, 15, 27],
 		]
-		const actual = newMoons(5993).map(({ name, firstWeekday, sabbaths, conjunction }) => [
-			name, firstWeekday, sabbaths, conjunction.day, conjunction.weekday,
-			...Object.values(conjunction.gregorian), conjunction.hour, conjunction.minute,
-		])
-		assert.deepEqual(actual, expected)
+		const months = newMoons(5993)
+		assert.equal(months.length, published.length)
+		published.forEach(([name, firstWeekday, sabbaths, weekday, year, month, dayOfMonth, hour, minute], index) => {
+			const actual = months[index]!
+			const { conjunction } = actual
+			const publishedDay = gregorian(year, month, dayOfMonth)
+			assert.equal(actual.name, name)
+			assert.equal(dayToWeekday(publishedDay), weekday)
+
+			const minutesLater = ((conjunction.day - publishedDay) * 24 + conjunction.hour - hour) * 60 + conjunction.minute - minute
+			assert.ok(minutesLater >= 110 && minutesLater <= 130, `${name} is ${minutesLater} minutes later`)
+			if (hour < 22) {
+				assert.equal(actual.firstWeekday, firstWeekday)
+				assert.deepEqual(actual.sabbaths, sabbaths)
+			} else {
+				assert.equal(conjunction.day, publishedDay + 1)
+			}
+		})
 	})
 
 	test('p4: the start of the Julian period', () => {

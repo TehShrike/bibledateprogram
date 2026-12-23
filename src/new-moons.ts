@@ -187,11 +187,7 @@ function lunarArguments(julianNoon: number, offset: number): LunarArguments {
 	sunAnomaly += sine(315.6 + 893.3 * t) / 17822
 
 	shiftMoon(sine(235.669 + 150.679 * t) / 15190)
-
-	// The original has the 11613 inside of the sine. It looks like a typo for
-	// `sine(84.11 + 16.209 * t) / 11613`, and it moves every new moon about two hours earlier. That
-	// mostly cancels out JERUSALEM_HOURS_AHEAD, and the manual's published times include it.
-	shiftMoon(sine(84.11 + (16.209 * t) / 11613))
+	shiftMoon(sine(84.11 + 16.209 * t) / 11613)
 
 	latitudeArgument -= sine(ascendingNode + 289.65 - 0.9 * t) / 1935
 

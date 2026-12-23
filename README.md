@@ -56,6 +56,7 @@ The original could give different answers for the same day depending on which ki
 - **Entering an olympiad** gives Tammuz 11. The original set the wrong variable, so it used whichever month was last on the screen.
 - **Entering Egyptian dates** takes the epoch number that's displayed. The original wanted one higher.
 - **Day 0** of a Hebrew or Egyptian month is the last day of the month before.
+- **New moon times** are about two hours later, which starts 8% of months on a different day. The original had a misplaced parenthesis in line 30900 of `MOONCVR` (`SN(84.11+16.209*T/11613)` instead of `SN(84.11+16.209*T)/11613`), so the times published in the PDFs are two hours early.
 - **New moons** past midnight move to the next day, where the original could display `APR 0` or `24:58`. A year's last month has its actual length, and a 30th that is a sabbath is always listed.
 
 ### Oddities that are the same as the original
@@ -65,7 +66,6 @@ These affect the dates that the original gave, so they're reproduced.
 - Numbers are rounded to single precision, as GW-BASIC did. In recent centuries this makes some Hebrew days repeat or get skipped. `src/single.ts` has the only code to change to do without it.
 - The last day of a Hebrew month can be numbered 30 when the day before was 28, or 29 twice in a row.
 - The day before Nisan 1 is always in Veadar, even in years that had no thirteenth month.
-- The new moon formula has a misplaced parenthesis, which makes every new moon about two hours early. The manual's published times include it.
 
 ## Tests
 
