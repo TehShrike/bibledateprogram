@@ -57,6 +57,7 @@ The original could give different answers for the same day depending on which ki
 - **Entering an olympiad** gives Tammuz 11. The original set the wrong variable, so it used whichever month was last on the screen.
 - **Entering Egyptian dates** takes the epoch number that's displayed. The original wanted one higher.
 - **The last day of a Hebrew month** is always numbered one more than the day before it. The original skipped from 28 to 30, or repeated 29, in 60% of months. Two dates in the book are a day different because of it: Ziv 30, 1657 and Tishri 30, 4068 are the 29th.
+- **Fixed Egyptian leap years** have a sixth day at the end of the year, as the book describes. The original left it out and repeated a date on January 1 instead, so it was a day behind until July in half of all years. One date in the book is a day different because of it: Payni 17 in 1421 BC is the 18th.
 - **Hebrew months around the new year** follow each other. The original used cutoffs to guess whether a year had a thirteenth month, and they didn't always agree. The day before Nisan 1 was always in Veadar, 1.5% of years had two Nisans, and 3% went back a month on January 1.
 - **Day 0** of a Hebrew or Egyptian month is the last day of the month before.
 - **New moon times** are one to three hours later, which starts 8% of months on a different day. The original's formula had two typos, so the times published in the PDFs are early. Line 30900 of `MOONCVR` had a misplaced parenthesis (`SN(84.11+16.209*T/11613)` instead of `SN(84.11+16.209*T)/11613`), which took two hours off. Line 6100 subtracted `.0161*SN(MP*2)` instead of adding it, which moved them by up to 46 minutes either way.
@@ -65,7 +66,6 @@ The original could give different answers for the same day depending on which ki
 ### Oddities that are the same as the original
 
 - `hebrewToDay` and `dayToHebrew` are separate estimates. Converting a date there and back is a day off 28% of the time, and a month off 5% of the time.
-- The fixed Egyptian calendar gives January 1 of the Julian year the same date as the day before it, in two of every four years.
 
 ## Tests
 

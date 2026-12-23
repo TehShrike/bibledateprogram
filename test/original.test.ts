@@ -23,7 +23,7 @@ suite('matches the original programs', () => {
 
 			const { julian, ...actual } = flatConversion(day)
 			const isSameHebrew = String(actual.hebrew) === String(expected.hebrew)
-			const isSameEgyptian = String(actual.egyptianFixed) === String(expected.egyptianFixed)
+			const egyptianFixed = String(expected.egyptianFixed)
 			if (isSameHebrew) {
 				sameHebrew++
 			} else {
@@ -39,22 +39,28 @@ suite('matches the original programs', () => {
 				const { hebrew, islamic, seleucid } = actual
 				Object.assign(expected, { hebrew, islamic, seleucid })
 			}
-			if (isSameEgyptian) {
+			// The original left out the sixth intercalary day of leap years, and repeated a date on January 1 to
+			// make up for it, so it was a day behind in the first half of some Julian years.
+			const isBeforeThoth1 = julian[1] < 7 || (julian[1] === 7 && julian[2] < 19)
+			const isBehind = isBeforeThoth1 && [0, 3].includes(Math.abs(julian[0] + 4000) % 4)
+			const originalDay = isBehind ? day - 1 : day
+			if (String(flatConversion(originalDay).egyptianFixed) === egyptianFixed) {
 				sameEgyptian++
 			} else {
-				// The original could display the last day of a month as day 0 of the next.
-				const neighbors = [day - 1, day + 1].map((neighbor) => String(flatConversion(neighbor).egyptianFixed))
-				assert.ok(expected.egyptianFixed[1] === 0 || neighbors.includes(String(expected.egyptianFixed)), label)
-				expected.egyptianFixed = actual.egyptianFixed
+				// It could display the last day of a month as day 0 of the next.
+				const neighbors = [originalDay - 1, originalDay + 1].map((neighbor) => String(flatConversion(neighbor).egyptianFixed))
+				assert.ok(expected.egyptianFixed[1] === 0 || neighbors.includes(egyptianFixed), label)
 			}
+			expected.egyptianFixed = actual.egyptianFixed
 			assert.deepEqual(actual, { gregorian, ...expected }, label)
 
-			if (isSameHebrew && isSameEgyptian) {
-				const { hebrew, egyptianSliding, egyptianFixed, islamic, seleucid } = convertDay(day)
+			if (isSameHebrew && String(actual.egyptianFixed) === egyptianFixed) {
+				const conversion = convertDay(day)
+				const { hebrew, islamic, seleucid } = conversion
 				const names = [
 					hebrewMonthName(hebrew.year, hebrew.month),
-					egyptianMonthName(egyptianSliding.month),
-					egyptianMonthName(egyptianFixed.month),
+					egyptianMonthName(conversion.egyptianSliding.month),
+					egyptianMonthName(conversion.egyptianFixed.month),
 					islamicMonthName(islamic.month),
 				]
 				if (seleucid) names.push(seleucidMonthName(seleucid.month))
@@ -71,10 +77,6 @@ suite('matches the original programs', () => {
 		islamic: (year, month, day) => islamicToDay({ year: year!, month: month!, day: day! }),
 		olympiad: (olympiad, year) => olympiadToDay({ olympiad: olympiad!, year: year! }),
 		julianDay: (julianDay) => julianDayToDay(julianDay!),
-		egyptian: (slidingMonth, slidingDay, fixedMonth, fixedDay, inputEpoch) => egyptianToDay({
-			sliding: { month: slidingMonth!, day: slidingDay! },
-			fixed: { month: fixedMonth!, day: fixedDay!, epoch: inputEpoch! - 1 },
-		}),
 	}
 	for (const [kind, toDay] of Object.entries(entries)) {
 		test(`finding a day from its ${kind} date`, () => {
@@ -84,10 +86,24 @@ suite('matches the original programs', () => {
 				if (actual === day) same++
 				else assert.equal(actual, day - 1, `${kind} ${input.join('-')}`)
 			}
-			if (kind === 'julianDay' || kind === 'egyptian') assert.equal(same, original[kind].length)
+			if (kind === 'julianDay') assert.equal(same, original[kind].length)
 			else assertMostlySame(same, original[kind].length)
 		})
 	}
+
+	test('finding a day from its egyptian dates', () => {
+		for (const { input, day } of original.egyptian) {
+			const [slidingMonth, slidingDay, fixedMonth, fixedDay, inputEpoch] = input
+			const epoch = inputEpoch - 1
+			const actual = egyptianToDay({
+				sliding: { month: slidingMonth, day: slidingDay },
+				fixed: { month: fixedMonth, day: fixedDay, epoch },
+			})
+			// The years it finds in the first three epochs are ones where the original was a day behind.
+			const isBeforeThoth1 = (fixedMonth - 1) * 30 + fixedDay > 166
+			assert.equal(actual, isBeforeThoth1 && epoch <= 3 ? day - 1 : day, input.join('-'))
+		}
+	})
 
 	test('new moon times, other than being one to three hours early', () => {
 		for (const { year, conjunctions } of original.newMoons) {

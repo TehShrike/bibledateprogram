@@ -95,23 +95,46 @@ suite('calendars', () => {
 		}
 	})
 
-	test('no fixed Egyptian days are skipped', () => {
+	test('fixed Egyptian years have 365 days, and 366 every fourth year', () => {
+		const lengths: number[] = []
 		let previous = dayToEgyptianFixed(0)
+		let thoth1: number | null = null
 		for (let day = 1; day <= LAST_DAY; day++) {
-			const date = dayToEgyptianFixed(day)
-			const isNextMonth = date.month === (previous.month % 13) + 1
-			if (date.month === previous.month) assert.ok(date.day - previous.day <= 1, `day ${day}`)
-			else assert.ok(isNextMonth && date.day === 1, `day ${day}`)
-			previous = date
+			const { month, day: dayOfMonth } = dayToEgyptianFixed(day)
+			if (month === previous.month) {
+				assert.equal(dayOfMonth, previous.day + 1, `day ${day}`)
+			} else {
+				assert.ok(dayOfMonth === 1 && month === (previous.month % 13) + 1, `day ${day}`)
+				assert.ok(previous.month === 13 ? previous.day === 5 || previous.day === 6 : previous.day === 30, `day ${day}`)
+			}
+			if (month === 1 && dayOfMonth === 1) {
+				if (thoth1 !== null) lengths.push(day - thoth1)
+				thoth1 = day
+			}
+			previous = { epoch: 0, month, day: dayOfMonth }
+		}
+		const firstLeapYear = lengths.indexOf(366)
+		assert.ok(firstLeapYear < 4)
+		lengths.forEach((length, year) => assert.equal(length, year % 4 === firstLeapYear ? 366 : 365))
+	})
+
+	test('an Egyptian double date converts to a day with that fixed date', () => {
+		for (let day = 1; day <= LAST_DAY; day += 101) {
+			const { epoch, ...fixed } = dayToEgyptianFixed(day)
+			// Not every year has a sixth intercalary day.
+			if (fixed.day === 6 && fixed.month === 13) continue
+			const found = egyptianToDay({ sliding: dayToEgyptianSliding(day), fixed: { epoch, ...fixed } })
+			const { epoch: _, ...foundFixed } = dayToEgyptianFixed(found)
+			assert.deepEqual(foundFixed, fixed, `day ${day}`)
 		}
 	})
 
-	test('Egyptian double dates convert back to within three years', () => {
+	test('Egyptian double dates convert back to within four years', () => {
 		for (let day = 1; day <= LAST_DAY; day += 101) {
 			const found = egyptianToDay({ sliding: dayToEgyptianSliding(day), fixed: dayToEgyptianFixed(day) })
 			const years = Math.abs(found - day) / 365.25
 			// The calendars line up again when an epoch turns, so those days could belong to either end of it.
-			assert.ok(years < 3.1 || (years > 1456.9 && years < 1461.1), `day ${day} is ${years} years off`)
+			assert.ok(years < 4.1 || (years > 1455.9 && years < 1461.1), `day ${day} is ${years} years off`)
 		}
 	})
 

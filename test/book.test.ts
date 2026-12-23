@@ -13,7 +13,8 @@ interface Screen extends Partial<FlatConversion> {
 	day: number
 	/**
 	 * Fields that are a day away from what the screen's own day number converts to. The Gregorian ones
-	 * are what the original approximates when it's given a day number rather than a Gregorian date.
+	 * are what the original approximates when it's given a day number rather than a Gregorian date. The fixed
+	 * Egyptian one is because the original left out the last day of the leap year before it.
 	 */
 	aDayOff?: (keyof FlatConversion)[]
 	/** The Hebrew date was typed in, which finds the day by a different estimate than the one that shows it. */
@@ -53,7 +54,7 @@ const screens: Screen[] = [
 	{
 		page: 39, day: 942350, weekday: 'Tuesday', gregorian: [-1421, 4, 18], julian: [-1420, 5, 1], hebrew: [2580, 1, 29],
 		egyptianSliding: [9, 22], egyptianFixed: [10, 17, 2],
-		jubileeAfterJacob: [9, 29], jubileeAfterMoses: [0, 43], sabbathYear: [0, 1],
+		jubileeAfterJacob: [9, 29], jubileeAfterMoses: [0, 43], sabbathYear: [0, 1], aDayOff: ['egyptianFixed'],
 	},
 	{
 		page: 40, day: 944706, weekday: 'Saturday', gregorian: [-1415, 9, 30], julian: [-1414, 10, 13], hebrew: [2586, 7, 22],
