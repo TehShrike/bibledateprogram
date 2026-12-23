@@ -70,13 +70,28 @@ suite('calendars', () => {
 		}
 	})
 
-	test('the days of a Hebrew month count up to 29 or 30 without repeating or skipping any', () => {
+	test('every Hebrew date follows the one before it', () => {
 		let previous = dayToHebrew(0)
 		for (let day = 1; day <= LAST_DAY; day++) {
 			const date = dayToHebrew(day)
-			if (date.day === 1) assert.ok(previous.day === 29 || previous.day === 30, `day ${day}`)
-			else assert.equal(date.day, previous.day + 1, `day ${day}`)
+			if (date.day > 1) {
+				assert.deepEqual(date, { ...previous, day: previous.day + 1 }, `day ${day}`)
+			} else {
+				assert.ok(previous.day === 29 || previous.day === 30, `day ${day}`)
+				if (date.month > 1) assert.deepEqual(date, { ...previous, month: previous.month + 1, day: 1 }, `day ${day}`)
+				else assert.ok(date.year === previous.year + 1 && previous.month >= 12, `day ${day}`)
+			}
 			previous = date
+		}
+	})
+
+	test('every Hebrew year begins from March 9 to April 8', () => {
+		for (let day = 1; day <= LAST_DAY; day++) {
+			const hebrew = dayToHebrew(day)
+			if (hebrew.month !== 1 || hebrew.day !== 1) continue
+			const { year, month, day: dayOfMonth } = dayToGregorian(day)
+			assert.equal(hebrew.year, year < 0 ? year + 4001 : year + 4000)
+			assert.ok((month === 3 && dayOfMonth >= 9) || (month === 4 && dayOfMonth <= 8), `${month}/${dayOfMonth}`)
 		}
 	})
 

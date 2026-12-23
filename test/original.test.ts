@@ -29,10 +29,15 @@ suite('matches the original programs', () => {
 			} else {
 				const difference = Math.abs(actual.hebrew[2] - expected.hebrew[2])
 				assert.ok(difference <= 1 || difference >= 28, `${label}: ${expected.hebrew} became ${actual.hebrew}`)
+				if (actual.hebrew[0] !== expected.hebrew[0]) {
+					// The original began some years twice, a month apart.
+					assert.deepEqual([actual.hebrew[0], actual.hebrew[1]], [expected.hebrew[0] - 1, 13], label)
+					const { olympiad, jubileeAfterJacob, jubileeAfterMoses, sabbathYear } = actual
+					Object.assign(expected, { olympiad, jubileeAfterJacob, jubileeAfterMoses, sabbathYear })
+				}
 				// These have the Hebrew date's day of the month.
-				expected.hebrew = actual.hebrew
-				expected.islamic = actual.islamic
-				expected.seleucid = actual.seleucid
+				const { hebrew, islamic, seleucid } = actual
+				Object.assign(expected, { hebrew, islamic, seleucid })
 			}
 			if (isSameEgyptian) {
 				sameEgyptian++

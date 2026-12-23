@@ -37,7 +37,7 @@ The `.BAS` files in `original/` aren't obfuscated. They're in GW-BASIC's tokeniz
 | Calendar | Calculation |
 | --- | --- |
 | Gregorian, Julian | Exact calendar arithmetic. |
-| Hebrew | An average moon's age, from dividing the day by 29.530587, is the day of the month. Nisan is the month that starts from March 8 to about April 7. |
+| Hebrew | An average moon's age, from dividing the day by 29.530587, is the day of the month. Nisan is the last month with a new moon before April 7. |
 | Seleucid, olympiads, jubilees, sabbath years | Counted from a Hebrew year: 3689, 3225, 2110 (Jacob), 2537 (Moses), and 2579. |
 | Egyptian sliding | A 365-day cycle. |
 | Egyptian fixed | A 365.25-day cycle from the rising of Sirius, on day 200 of the Julian year. |
@@ -45,7 +45,7 @@ The `.BAS` files in `original/` aren't obfuscated. They're in GW-BASIC's tokeniz
 | Priests | A cycle of 24 weeks from day 1101212. |
 | New moons | Jean Meeus's formulas for the sun's and moon's positions, moved to Jerusalem's time. A month starts two days after the conjunction. |
 
-The original could give different answers for the same day depending on which kind of date was typed in. Its manual says to always finish by entering the Gregorian date, so these are the answers from doing that.
+The original could give different answers for the same day depending on which kind of date was typed in. Its manual says to always finish by entering the Gregorian date, so this works the way that did.
 
 ### Differences from the original
 
@@ -57,16 +57,15 @@ The original could give different answers for the same day depending on which ki
 - **Entering an olympiad** gives Tammuz 11. The original set the wrong variable, so it used whichever month was last on the screen.
 - **Entering Egyptian dates** takes the epoch number that's displayed. The original wanted one higher.
 - **The last day of a Hebrew month** is always numbered one more than the day before it. The original skipped from 28 to 30, or repeated 29, in 60% of months. Two dates in the book are a day different because of it: Ziv 30, 1657 and Tishri 30, 4068 are the 29th.
+- **Hebrew months around the new year** follow each other. The original used cutoffs to guess whether a year had a thirteenth month, and they didn't always agree. The day before Nisan 1 was always in Veadar, 1.5% of years had two Nisans, and 3% went back a month on January 1.
 - **Day 0** of a Hebrew or Egyptian month is the last day of the month before.
 - **New moon times** are about two hours later, which starts 8% of months on a different day. The original had a misplaced parenthesis in line 30900 of `MOONCVR` (`SN(84.11+16.209*T/11613)` instead of `SN(84.11+16.209*T)/11613`), so the times published in the PDFs are two hours early.
 - **New moons** past midnight move to the next day, where the original could display `APR 0` or `24:58`. A year's last month has its actual length, and a 30th that is a sabbath is always listed.
 
 ### Oddities that are the same as the original
 
-These affect the dates that the original gave, so they're reproduced.
-
+- `hebrewToDay` and `dayToHebrew` are separate estimates. Converting a date there and back is a day off 28% of the time, and a month off 5% of the time.
 - The fixed Egyptian calendar gives January 1 of the Julian year the same date as the day before it, in two of every four years.
-- The day before Nisan 1 is always in Veadar, even in years that had no thirteenth month.
 
 ## Tests
 

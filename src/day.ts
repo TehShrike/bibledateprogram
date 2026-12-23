@@ -59,7 +59,7 @@ export function daysInMonth(year: number, month: number): number {
 }
 
 /** The A.M. day of the December 31 before the Gregorian year that `amYear` begins in. */
-function dayBeforeYear(amYear: number): AmDay {
+export function dayBeforeYear(amYear: number): AmDay {
 	const previous = amYear - 1
 	return 365 * amYear + Math.floor(previous / 4) - Math.floor(previous / 100) + Math.floor(previous / 400) - 84
 }

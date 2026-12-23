@@ -1,4 +1,4 @@
-import { type AmDay, gregorianYearPosition, modulo } from './day.ts'
+import { type AmDay, dayBeforeYear, gregorianYearPosition } from './day.ts'
 import { assertInteger, nameOf } from './validate.ts'
 
 /** Average days from one new moon to the next. */
@@ -26,54 +26,24 @@ export function hebrewMonthName(year: number, month: number): string {
 	return nameOf(year > EXILE_YEAR ? MONTHS : MONTHS_BEFORE_THE_EXILE, month)
 }
 
-/**
- * The observed (not the modern, rule-based) Hebrew date, estimated from the moon's average age.
- *
- * The day of the month is the age of an average moon. The year begins at the new moon that falls from
- * March 8 to about April 7, days 67-97 of the Gregorian year.
- */
+/** The age, in days, of the moon on the first day of a month, when its crescent could be seen. */
+const AGE_WHEN_SIGHTED = 0.96
+
+/** The observed (not the modern, rule-based) Hebrew date, estimated from the moon's average age. */
 export function dayToHebrew(day: AmDay): HebrewDate {
-	const { amYear, dayOfYear } = gregorianYearPosition(day)
+	// Average new moons are counted from the one at creation.
+	const lunation = Math.floor((day - AGE_WHEN_SIGHTED) / LUNATION)
+	const moonAge = day - lunation * LUNATION
+	const dayOfMonth = Math.floor(moonAge - AGE_WHEN_SIGHTED) + 1
 
-	const moonAge = modulo(day, LUNATION)
-	const dayOfMonth = Math.floor(moonAge + 0.04)
+	const { amYear } = gregorianYearPosition(day)
+	const year = lunation < firstLunation(amYear) ? amYear - 1 : amYear
+	return { year, month: lunation - firstLunation(year) + 1, day: dayOfMonth }
+}
 
-	// A moon less than a day old hasn't been sighted yet, so the day belongs to the month before, and is
-	// numbered by the old moon's age.
-	const isBeforeSighting = dayOfMonth === 0
-	const lastDayOfMonth = Math.floor(moonAge + LUNATION + 0.04)
-
-	if (dayOfYear <= 66) {
-		let nextNisan = dayOfYear + LUNATION - moonAge
-		let month = 12
-		while (nextNisan < 67) {
-			nextNisan += LUNATION
-			month--
-		}
-		// When Nisan is this late, the year it ends had thirteen months.
-		if (nextNisan > 87) month++
-		return isBeforeSighting
-			? { year: amYear - 1, month: month - 1, day: lastDayOfMonth }
-			: { year: amYear - 1, month, day: dayOfMonth }
-	}
-
-	let monthStart = dayOfYear - moonAge
-	let month = 1
-	while (monthStart >= 97) {
-		monthStart -= LUNATION
-		month++
-	}
-	if (monthStart >= 67) {
-		if (!isBeforeSighting) return { year: amYear, month, day: dayOfMonth }
-		if (month > 1) return { year: amYear, month: month - 1, day: lastDayOfMonth }
-		// The original calls the eve of Nisan 1 Veadar whether or not the year had a leap month.
-		return { year: amYear - 1, month: 13, day: lastDayOfMonth }
-	}
-	// Too early for Nisan, so the old year is still running.
-	const lastMonth = monthStart > 56 ? 13 : 12
-	return isBeforeSighting
-		? { year: amYear - 1, month: lastMonth - 1, day: lastDayOfMonth }
-		: { year: amYear - 1, month: lastMonth, day: dayOfMonth }
+/** Nisan's lunation: the last one with a new moon before the 97th day of the Gregorian year, April 7. */
+function firstLunation(amYear: number): number {
+	return Math.ceil((dayBeforeYear(amYear) + 97) / LUNATION) - 1
 }
 
 /**
