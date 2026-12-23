@@ -1,0 +1,74 @@
+# Bible date program
+
+A TypeScript port of the calendar calculations in the Chronology-History Research Institute's 1986 BASIC programs. It converts days between ancient calendars, and finds the new moons of a year. It's only the calculations, with no interface yet. It has no dependencies, and runs in node or a browser.
+
+```ts
+import { convertDay, gregorianToDay, hebrewToDay, newMoons } from 'bibledateprogram'
+
+const day = gregorianToDay({ year: -588, month: 7, day: 31 }) // 1246700. BC years are negative
+convertDay(day) // the date in every calendar, as on the original's screen
+convertDay(hebrewToDay({ year: 3413, month: 5, day: 7 }))
+newMoons(5993) // the 12 or 13 months of a Hebrew year
+```
+
+Everything goes through a count of days since creation, the "A.M. day". Day 1 is Sunday, March 26, 4001 BC. There's an `…ToDay` function for each kind of date that the original let you enter, and a `dayTo…` function for each line that it displayed. To add days or weeks, add to the day. `addHebrewYears` adds years.
+
+## Development
+
+Needs node 24 or later.
+
+```sh
+pnpm install
+pnpm test
+pnpm typecheck
+pnpm build # to dist/
+```
+
+## The original
+
+The `.BAS` files in `original/` aren't obfuscated. They're in GW-BASIC's tokenized format, so all of the source is recoverable, including the comments. It's in `decoded/`.
+
+- `CALONE` converts dates.
+- `MOONCVR` finds new moons.
+- `MAINMENU` starts the other two.
+
+## How it works
+
+| Calendar | Calculation |
+| --- | --- |
+| Gregorian, Julian | Exact calendar arithmetic. |
+| Hebrew | An average moon's age, from dividing the day by 29.530587, is the day of the month. Nisan is the month that starts from March 8 to about April 7. |
+| Seleucid, olympiads, jubilees, sabbath years | Counted from a Hebrew year: 3689, 3225, 2110 (Jacob), 2537 (Moses), and 2579. |
+| Egyptian sliding | A 365-day cycle. |
+| Egyptian fixed | A 365.25-day cycle from the rising of Sirius, on day 200 of the Julian year. |
+| Islamic | Average 354.36704-day years from AD 622, with the Hebrew day of the month. |
+| Priests | A cycle of 24 weeks from day 1101212. |
+| New moons | Jean Meeus's formulas for the sun's and moon's positions, moved to Jerusalem's time. A month starts two days after the conjunction. |
+
+The original could give different answers for the same day depending on which kind of date was typed in. Its manual says to always finish by entering the Gregorian date, so these are the answers from doing that.
+
+### Differences from the original
+
+- **Julian calendar dates** always agree with the Julian day number. The original's were a day or a year off 5% of the time.
+- **Gregorian dates found from another calendar** are exact. The original's were a day off a third of the time, and it crashed on some.
+- **Hebrew years found from an A.M., Julian, Islamic, or Egyptian day** are right. The original was a year off from January to March and in November and December.
+- **Entering a Julian day ending in .75**, as the original displays them, gives the day it was displayed for.
+- **Entering an olympiad** gives Tammuz 11. The original set the wrong variable, so it used whichever month was last on the screen.
+- **Entering Egyptian dates** takes the epoch number that's displayed. The original wanted one higher.
+- **Day 0** of a Hebrew or Egyptian month is the last day of the month before.
+- **New moons** past midnight move to the next day, where the original could display `APR 0` or `24:58`. A year's last month has its actual length, and a 30th that is a sabbath is always listed.
+
+### Oddities that are the same as the original
+
+These affect the dates that the original gave, so they're reproduced.
+
+- Numbers are rounded to single precision, as GW-BASIC did. In recent centuries this makes some Hebrew days repeat or get skipped. `src/single.ts` has the only code to change to do without it.
+- The last day of a Hebrew month can be numbered 30 when the day before was 28, or 29 twice in a row.
+- The day before Nisan 1 is always in Veadar, even in years that had no thirteenth month.
+- The new moon formula has a misplaced parenthesis, which makes every new moon about two hours early. The manual's published times include it.
+
+## Tests
+
+- `manual.test.ts` and `book.test.ts` have the dates that are published in the two PDFs, including their screenshots of the program. A few of the book's are a day off from each other, and are marked.
+- `original.test.ts` compares to output recorded from the original programs running in an emulator. `uv run test/fixtures/generate.py` records it again.
+- `calendars.test.ts` checks the calendars against themselves and JavaScript's.
