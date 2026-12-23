@@ -38,9 +38,10 @@ export function dayToHebrew(day: AmDay): HebrewDate {
 	const moonAge = modulo(day, LUNATION)
 	const dayOfMonth = Math.floor(moonAge + 0.04)
 
-	// A moon less than a day old hasn't been sighted yet, so the day belongs to the month before.
+	// A moon less than a day old hasn't been sighted yet, so the day belongs to the month before, and is
+	// numbered by the old moon's age.
 	const isBeforeSighting = dayOfMonth === 0
-	const lastDayOfMonth = moonAge / LUNATION < 0.0254 ? 30 : 29
+	const lastDayOfMonth = Math.floor(moonAge + LUNATION + 0.04)
 
 	if (dayOfYear <= 66) {
 		let nextNisan = dayOfYear + LUNATION - moonAge

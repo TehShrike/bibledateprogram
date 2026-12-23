@@ -45,7 +45,7 @@ const screens: Screen[] = [
 	{ page: 26, day: 1307680, weekday: 'Tuesday', gregorian: [-421, 7, 15], julian: [-420, 7, 21], hebrew: [3580, 5, 7], sabbathYear: [143, 0], priests: [null, 24], aDayOff: ['julian', 'hebrew'] },
 	{ page: 26, day: 1400602, weekday: 'Saturday', gregorian: [-167, 12, 13], julian: [-166, 12, 16], hebrew: [3834, 9, 25], seleucid: [145, 9, 25], sabbathYear: [179, 2], priests: [2, 3] },
 	{ page: 26, day: 1438045, weekday: 'Saturday', gregorian: [-64, 6, 18], julian: [-63, 6, 21], hebrew: [3937, 3, 23], olympiad: [178, 4], sabbathYear: [194, 0], priests: [23, 24], aDayOff: ['gregorian'] },
-	{ page: 26, day: 1486009, weekday: 'Saturday', gregorian: [68, 10, 13], julian: [68, 10, 15], hebrew: [4068, 7, 30], sabbathYear: [212, 5], priests: [11, 12] },
+	{ page: 26, day: 1486009, weekday: 'Saturday', gregorian: [68, 10, 13], julian: [68, 10, 15], hebrew: [4068, 7, 30], sabbathYear: [212, 5], priests: [11, 12], enteredAsHebrew: true },
 	{ page: 32, day: 1, weekday: 'Sunday', gregorian: [-4001, 3, 26], julian: [-4000, 4, 27], hebrew: [0, 1, 1] },
 	{ page: 33, day: 90, weekday: 'Friday', gregorian: [-4001, 6, 23], julian: [-4000, 7, 25], hebrew: [0, 4, 1] },
 	{ page: 37, day: 748600, weekday: 'Friday', gregorian: [-1952, 10, 29], julian: [-1951, 11, 15], hebrew: [2049, 7, 29] },
@@ -128,7 +128,8 @@ suite('the book (original/Science and God in Balance.pdf)', () => {
 			['Sunday', [-2344, 2, 4], [1656, 11, 17]],
 			['Sunday', [-2344, 2, 11], [1656, 11, 24]],
 			['Monday', [-2344, 3, 19], [1657, 1, 1]],
-			['Wednesday', [-2344, 5, 16], [1657, 2, 30]],
+			// The book has the 30th, because the original skipped from the 28th to the 30th.
+			['Wednesday', [-2344, 5, 16], [1657, 2, 29]],
 		]
 		for (const [weekday, date, [year, month, dayOfMonth]] of events) {
 			const day = gregorian(date)
@@ -165,7 +166,8 @@ suite('the book (original/Science and God in Balance.pdf)', () => {
 			[1400602, 'Jedaiah', [3834, 9, 25]],
 			[1458772, 'Abijah', [3993, 13, 20]],
 			[1471939, 'Hezir', [4030, 1, 16]],
-			[1486009, 'Jakim', [4068, 7, 30]],
+			// The book has the 30th, because the original skipped from the 28th to the 30th.
+			[1486009, 'Jakim', [4068, 7, 29]],
 		]
 		for (const [day, course, [year, month, dayOfMonth]] of services) {
 			const { onDuty, goingOffDuty } = dayToPriestlyService(day)

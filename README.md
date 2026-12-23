@@ -56,6 +56,7 @@ The original could give different answers for the same day depending on which ki
 - **Entering a Julian day ending in .75**, as the original displays them, gives the day it was displayed for.
 - **Entering an olympiad** gives Tammuz 11. The original set the wrong variable, so it used whichever month was last on the screen.
 - **Entering Egyptian dates** takes the epoch number that's displayed. The original wanted one higher.
+- **The last day of a Hebrew month** is always numbered one more than the day before it. The original skipped from 28 to 30, or repeated 29, in 60% of months. Two dates in the book are a day different because of it: Ziv 30, 1657 and Tishri 30, 4068 are the 29th.
 - **Day 0** of a Hebrew or Egyptian month is the last day of the month before.
 - **New moon times** are about two hours later, which starts 8% of months on a different day. The original had a misplaced parenthesis in line 30900 of `MOONCVR` (`SN(84.11+16.209*T/11613)` instead of `SN(84.11+16.209*T)/11613`), so the times published in the PDFs are two hours early.
 - **New moons** past midnight move to the next day, where the original could display `APR 0` or `24:58`. A year's last month has its actual length, and a 30th that is a sabbath is always listed.
@@ -64,7 +65,6 @@ The original could give different answers for the same day depending on which ki
 
 These affect the dates that the original gave, so they're reproduced.
 
-- The last day of a Hebrew month can be numbered 30 when the day before was 28, or 29 twice in a row.
 - The fixed Egyptian calendar gives January 1 of the Julian year the same date as the day before it, in two of every four years.
 - The day before Nisan 1 is always in Veadar, even in years that had no thirteenth month.
 

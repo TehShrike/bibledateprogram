@@ -54,7 +54,7 @@ suite('calendars', () => {
 	test('the end of a month that the original displayed as day 0 of the next', () => {
 		// Veadar 0
 		const adar = gregorianToDay({ year: -3945, month: 3, day: 7 })
-		assert.deepEqual(dayToHebrew(adar), { year: 55, month: 12, day: 29 })
+		assert.deepEqual(dayToHebrew(adar), { year: 55, month: 12, day: 30 })
 		assert.deepEqual(dayToHebrew(adar + 1), { year: 55, month: 13, day: 1 })
 		// Athyr 0
 		const phaopi = gregorianToDay({ year: -3997, month: 8, day: 15 })
@@ -67,6 +67,16 @@ suite('calendars', () => {
 		for (let day = 1; day <= LAST_DAY; day += 101) {
 			const difference = Math.abs(hebrewToDay(dayToHebrew(day)) - day)
 			assert.ok(difference <= 2 || (difference >= 28 && difference <= 32), `day ${day} is ${difference} off`)
+		}
+	})
+
+	test('the days of a Hebrew month count up to 29 or 30 without repeating or skipping any', () => {
+		let previous = dayToHebrew(0)
+		for (let day = 1; day <= LAST_DAY; day++) {
+			const date = dayToHebrew(day)
+			if (date.day === 1) assert.ok(previous.day === 29 || previous.day === 30, `day ${day}`)
+			else assert.equal(date.day, previous.day + 1, `day ${day}`)
+			previous = date
 		}
 	})
 
