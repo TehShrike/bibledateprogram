@@ -1,5 +1,4 @@
 import { type AmDay, dayToJulianDayNumber, julianDayToDay, modulo } from './day.ts'
-import { single } from './single.ts'
 import { assertInteger, nameOf } from './validate.ts'
 
 const MONTHS = ['Thoth', 'Phaopi', 'Athyr', 'Choiak', 'Tybi', 'Mechir', 'Phanemoth', 'Pharmouthi', 'Pachom', 'Payni', 'Epiphi', 'Mesore', 'Intercalary']
@@ -57,28 +56,21 @@ export function dayToEgyptianFixed(day: AmDay): FixedEgyptianDate {
 }
 
 function dateFromRisingOfSirius(day: AmDay): EgyptianDate {
-	const years = single(dayToJulianDayNumber(day) / JULIAN_YEAR)
-	const dayOfJulianYear = single((years - Math.floor(years)) * JULIAN_YEAR)
+	const dayOfJulianYear = modulo(dayToJulianDayNumber(day), JULIAN_YEAR)
 
 	if (dayOfJulianYear > RISING_OF_SIRIUS) {
-		const months = single(single(dayOfJulianYear - RISING_OF_SIRIUS) / 30)
-		const month = Math.floor(months) + 1
-		const dayOfMonth = dayWithinMonth(months, 0.9)
+		const daysElapsed = dayOfJulianYear - RISING_OF_SIRIUS
+		const month = Math.floor(daysElapsed / 30) + 1
+		const dayOfMonth = Math.floor((daysElapsed % 30) + 0.9)
 		// The original displayed the last day of some months as day 0 of the next.
-		if (dayOfMonth === 0) return month === 1 ? { month: 13, day: 5 } : { month: month - 1, day: 30 }
-		return { month, day: dayOfMonth }
+		return dayOfMonth === 0 ? { month: month - 1, day: 30 } : { month, day: dayOfMonth }
 	}
-	const daysToIntercalary = RISING_OF_SIRIUS - 4 - Math.floor(single(dayOfJulianYear + single(0.7)))
+	const daysToIntercalary = RISING_OF_SIRIUS - 4 - Math.floor(dayOfJulianYear + 0.7)
 	if (daysToIntercalary > 0) {
-		const months = single(13 - single(daysToIntercalary / 30))
-		return { month: Math.floor(months), day: dayWithinMonth(months, 1.1) }
+		const daysElapsed = 360 - daysToIntercalary
+		return { month: Math.floor(daysElapsed / 30) + 1, day: (daysElapsed % 30) + 1 }
 	}
 	return { month: 13, day: 1 - daysToIntercalary }
-}
-
-function dayWithinMonth(months: number, rounding: number): number {
-	const days = single((months - Math.floor(months)) * 30)
-	return Math.floor(single(days + single(rounding)))
 }
 
 /**

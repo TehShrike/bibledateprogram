@@ -1,5 +1,4 @@
-import { type AmDay, gregorianYearPosition } from './day.ts'
-import { single } from './single.ts'
+import { type AmDay, gregorianYearPosition, modulo } from './day.ts'
 import { assertInteger, nameOf } from './validate.ts'
 
 /** Average days from one new moon to the next. */
@@ -36,20 +35,18 @@ export function hebrewMonthName(year: number, month: number): string {
 export function dayToHebrew(day: AmDay): HebrewDate {
 	const { amYear, dayOfYear } = gregorianYearPosition(day)
 
-	const lunations = single(day / LUNATION)
-	const phase = lunations - Math.floor(lunations)
-	const moonAge = single(phase * LUNATION)
-	const dayOfMonth = Math.floor(single(moonAge + single(0.04)))
+	const moonAge = modulo(day, LUNATION)
+	const dayOfMonth = Math.floor(moonAge + 0.04)
 
 	// A moon less than a day old hasn't been sighted yet, so the day belongs to the month before.
 	const isBeforeSighting = dayOfMonth === 0
-	const lastDayOfMonth = phase < single(0.0254) ? 30 : 29
+	const lastDayOfMonth = moonAge / LUNATION < 0.0254 ? 30 : 29
 
 	if (dayOfYear <= 66) {
-		let nextNisan = single(dayOfYear + LUNATION - moonAge)
+		let nextNisan = dayOfYear + LUNATION - moonAge
 		let month = 12
 		while (nextNisan < 67) {
-			nextNisan = single(nextNisan + LUNATION)
+			nextNisan += LUNATION
 			month--
 		}
 		// When Nisan is this late, the year it ends had thirteen months.
@@ -59,10 +56,10 @@ export function dayToHebrew(day: AmDay): HebrewDate {
 			: { year: amYear - 1, month, day: dayOfMonth }
 	}
 
-	let monthStart = single(dayOfYear - moonAge)
+	let monthStart = dayOfYear - moonAge
 	let month = 1
 	while (monthStart >= 97) {
-		monthStart = single(monthStart - LUNATION)
+		monthStart -= LUNATION
 		month++
 	}
 	if (monthStart >= 67) {
@@ -91,8 +88,8 @@ export function hebrewToDay({ year, month, day }: HebrewDate): AmDay {
 	assertInteger('Hebrew day', day, 1, 30)
 
 	const lunationsBeforeYear = Math.floor(year * LUNATIONS_PER_YEAR + 0.5)
-	const daysBeforeYear = Math.floor(single(single(lunationsBeforeYear * LUNATION) + single(0.62)))
-	const daysBeforeMonth = Math.floor(single((month - 1) * LUNATION) + 0.5)
+	const daysBeforeYear = Math.floor(lunationsBeforeYear * LUNATION + 0.62)
+	const daysBeforeMonth = Math.floor((month - 1) * LUNATION + 0.5)
 	return daysBeforeYear + daysBeforeMonth + day
 }
 

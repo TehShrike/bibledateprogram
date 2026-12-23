@@ -4,7 +4,6 @@ import {
 	gregorianToDay, gregorianYearPosition, julianDayToDay, modulo,
 } from './day.ts'
 import { LUNATIONS_PER_YEAR } from './hebrew.ts'
-import { single } from './single.ts'
 import { assertInteger, nameOf } from './validate.ts'
 
 const MONTHS = ['Nisan', 'Iyar', 'Sivan', 'Tammuz', 'Ab', 'Elul', 'Tishri', 'Heshvan', 'Kislev', 'Tebeth', 'Shebat', 'Adar', 'II Adar']
@@ -67,7 +66,7 @@ export function newMoons(amYear: number): NewMoonMonth[] {
 }
 
 function monthsInYear(amYear: number): number {
-	const lunations = single((amYear - 1) * LUNATIONS_PER_YEAR)
+	const lunations = (amYear - 1) * LUNATIONS_PER_YEAR
 	const phase = lunations - Math.floor(lunations)
 	return phase > 0.88 || phase < 0.28 ? 13 : 12
 }
@@ -95,19 +94,19 @@ function conjunctionNear(nearDay: AmDay): Conjunction {
 	const centuries = (nearNoon - EPOCH_1900) / 36525
 
 	// Ephemeris time's lead over the earth's rotation, converted from seconds to days.
-	let offset = single((24.349 + 72.318 * centuries + 29.95 * centuries ** 2) / 3600 / 24)
+	let offset = (24.349 + 72.318 * centuries + 29.95 * centuries ** 2) / 3600 / 24
 	offset = towardMeanNewMoon(offset, lunarArguments(nearNoon, offset))
 	const moon = lunarArguments(nearNoon, offset)
 	offset = towardMeanNewMoon(offset, moon)
-	offset = single(offset + trueMinusMeanNewMoon(moon))
+	offset += trueMinusMeanNewMoon(moon)
 
 	const noon = nearNoon + Math.round(offset)
-	return jerusalemTime(noon, single(offset - Math.round(offset)))
+	return jerusalemTime(noon, offset - Math.round(offset))
 }
 
 function towardMeanNewMoon(offset: number, { elongation }: LunarArguments): number {
 	const degreesPastNewMoon = normalizeDegrees(elongation + 180) - 180
-	return single(offset - degreesPastNewMoon / ELONGATION_PER_DAY)
+	return offset - degreesPastNewMoon / ELONGATION_PER_DAY
 }
 
 /** Moves a conjunction from Julian days to Jerusalem's date and time. */
@@ -150,7 +149,7 @@ interface LunarArguments {
 function lunarArguments(julianNoon: number, offset: number): LunarArguments {
 	const t = (julianNoon - EPOCH_1900) / 36525
 	const thousands = Math.floor((julianNoon - EPOCH_1900) / 1000 + 0.5)
-	const days = single(julianNoon - EPOCH_1900 - 1000 * thousands + offset)
+	const days = julianNoon - EPOCH_1900 - 1000 * thousands + offset
 
 	let sunAnomaly = normalizeDegrees(358.475833 + 0.98560027 * days + 265.6002669 * thousands - t ** 2 / 6667 - t ** 3 / 300000)
 	let elongation = normalizeDegrees(350.737486 + 12.19074919 * days + 310.7491914 * thousands - t ** 2 / 696 + t ** 3 / 530000)
@@ -212,9 +211,8 @@ function trueMinusMeanNewMoon({ sunAnomaly, moonAnomaly, latitudeArgument, eccen
 		+ 0.0104 * sine(latitudeArgument * 2)
 }
 
-/** The single precision here is worth a few minutes in ancient years. */
 function normalizeDegrees(degrees: number): number {
-	return modulo(single(degrees), 360)
+	return modulo(degrees, 360)
 }
 
 function sine(degrees: number): number {

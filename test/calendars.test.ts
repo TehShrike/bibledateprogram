@@ -70,6 +70,17 @@ suite('calendars', () => {
 		}
 	})
 
+	test('no fixed Egyptian days are skipped', () => {
+		let previous = dayToEgyptianFixed(0)
+		for (let day = 1; day <= LAST_DAY; day++) {
+			const date = dayToEgyptianFixed(day)
+			const isNextMonth = date.month === (previous.month % 13) + 1
+			if (date.month === previous.month) assert.ok(date.day - previous.day <= 1, `day ${day}`)
+			else assert.ok(isNextMonth && date.day === 1, `day ${day}`)
+			previous = date
+		}
+	})
+
 	test('Egyptian double dates convert back to within three years', () => {
 		for (let day = 1; day <= LAST_DAY; day += 101) {
 			const found = egyptianToDay({ sliding: dayToEgyptianSliding(day), fixed: dayToEgyptianFixed(day) })

@@ -1,6 +1,5 @@
 import type { AmDay } from './day.ts'
 import { LUNATION, dayToHebrew } from './hebrew.ts'
-import { single } from './single.ts'
 import { assertInteger, nameOf } from './validate.ts'
 
 const MONTHS = [
@@ -25,9 +24,9 @@ export function islamicMonthName(month: number): string {
 
 /** The month is an average, and the day is the Hebrew day of the month, since both follow the moon. */
 export function dayToIslamic(day: AmDay): IslamicDate {
-	const years = single((day - HEGIRA) / ISLAMIC_YEAR)
+	const years = (day - HEGIRA) / ISLAMIC_YEAR
 	const completedYears = Math.floor(years)
-	const months = single(single((years - completedYears) * 12) + single(0.06))
+	const months = (years - completedYears) * 12 + 0.06
 	return {
 		year: completedYears + 1,
 		// The original wraps the last days of a year to Muharram without advancing the year.
@@ -40,5 +39,5 @@ export function islamicToDay({ year, month, day }: IslamicDate): AmDay {
 	assertInteger('Islamic year', year)
 	assertInteger('Islamic month', month, 1, 12)
 	assertInteger('Islamic day', day, 1, 30)
-	return Math.floor(single((year - 1) * ISLAMIC_YEAR + (month - 1) * LUNATION + day - 1 + HEGIRA))
+	return Math.floor((year - 1) * ISLAMIC_YEAR + (month - 1) * LUNATION + day - 1 + HEGIRA)
 }

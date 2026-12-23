@@ -53,7 +53,7 @@ const screens: Screen[] = [
 	{
 		page: 39, day: 942350, weekday: 'Tuesday', gregorian: [-1421, 4, 18], julian: [-1420, 5, 1], hebrew: [2580, 1, 29],
 		egyptianSliding: [9, 22], egyptianFixed: [10, 17, 2],
-		jubileeAfterJacob: [9, 29], jubileeAfterMoses: [0, 43], sabbathYear: [0, 1], enteredAsHebrew: true,
+		jubileeAfterJacob: [9, 29], jubileeAfterMoses: [0, 43], sabbathYear: [0, 1],
 	},
 	{
 		page: 40, day: 944706, weekday: 'Saturday', gregorian: [-1415, 9, 30], julian: [-1414, 10, 13], hebrew: [2586, 7, 22],
@@ -63,7 +63,7 @@ const screens: Screen[] = [
 	{
 		page: 42, day: 1182729, weekday: 'Monday', gregorian: [-763, 6, 7], julian: [-762, 6, 15], hebrew: [3238, 3, 29],
 		egyptianSliding: [4, 16], egyptianFixed: [12, 2, 3], olympiad: [4, 1],
-		jubileeAfterJacob: [23, 1], jubileeAfterMoses: [14, 15], sabbathYear: [94, 1], priests: [null, 6], enteredAsHebrew: true,
+		jubileeAfterJacob: [23, 1], jubileeAfterMoses: [14, 15], sabbathYear: [94, 1], priests: [null, 6],
 	},
 	{ page: 45, day: 1459860, weekday: 'Tuesday', gregorian: [-4, 3, 11], julian: [-3, 3, 13], hebrew: [3996, 12, 15] },
 	{ page: 47, day: 1459193, weekday: 'Sunday', gregorian: [-6, 5, 14], julian: [-5, 5, 16], hebrew: [3995, 2, 28], egyptianSliding: [9, 25], sabbathYear: [202, 2], priests: [null, 21], aDayOff: ['hebrew'] },

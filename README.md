@@ -49,6 +49,7 @@ The original could give different answers for the same day depending on which ki
 
 ### Differences from the original
 
+- **Hebrew, Islamic, and fixed Egyptian dates** are a day different up to 5% of the time. GW-BASIC rounded to single precision, which is only good to a fraction of a day at these sizes, so in recent centuries it repeated or skipped a Hebrew day every week or two.
 - **Julian calendar dates** always agree with the Julian day number. The original's were a day or a year off 5% of the time.
 - **Gregorian dates found from another calendar** are exact. The original's were a day off a third of the time, and it crashed on some.
 - **Hebrew years found from an A.M., Julian, Islamic, or Egyptian day** are right. The original was a year off from January to March and in November and December.
@@ -63,8 +64,8 @@ The original could give different answers for the same day depending on which ki
 
 These affect the dates that the original gave, so they're reproduced.
 
-- Numbers are rounded to single precision, as GW-BASIC did. In recent centuries this makes some Hebrew days repeat or get skipped. `src/single.ts` has the only code to change to do without it.
 - The last day of a Hebrew month can be numbered 30 when the day before was 28, or 29 twice in a row.
+- The fixed Egyptian calendar gives January 1 of the Julian year the same date as the day before it, in two of every four years.
 - The day before Nisan 1 is always in Veadar, even in years that had no thirteenth month.
 
 ## Tests
